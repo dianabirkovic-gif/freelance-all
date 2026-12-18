@@ -50,6 +50,10 @@ services:
       MAIL_FROM: ${MAIL_FROM:-}
       # Owners who never pay (comma-separated e-mails); their team is covered too.
       BILLING_FREE_ACCOUNT_EMAILS: ${BILLING_FREE_ACCOUNT_EMAILS:-}
+      # Telegram notifications; empty keeps them off. The webhook is registered on start-up.
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      TELEGRAM_BOT_USERNAME: ${TELEGRAM_BOT_USERNAME:-}
+      TELEGRAM_WEBHOOK_SECRET: ${TELEGRAM_WEBHOOK_SECRET:-}
     volumes:
       # Client-card files and ad creatives (images, videos up to 100 MB). Without a volume they
       # vanish on every redeploy while their database rows stay — back this up together with
