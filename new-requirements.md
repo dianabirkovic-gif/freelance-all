@@ -1059,3 +1059,26 @@ exactly where it is. «Кошик» is a tab on the Clients page, next to the st
 - Not done: deleting several clients at once, and a trash for individual posts, files or campaigns
   (those are still deleted for good, with a confirmation).
 
+
+## Self-service sign-up and password reset
+
+Until now the site had only a login form: a new freelancer or agency owner could not create an
+account from the site, and nobody could recover a forgotten password. Both are needed for launch.
+
+- **Sign-up** (`/register`, public): full name, email, password (min 6), and an explicit choice «Я
+  фрилансер» / «У мене агенція» (`workMode` FREELANCER / AGENCY → backend role FREELANCER / OWNER).
+  No default is preselected, because the choice decides the account type. Uses the existing
+  `POST /auth/register`; on success the user is signed in exactly as after login and lands on the
+  Overview. 409 reads «Цей email уже зареєстрований». A consent line under the button links to
+  `/terms` and `/privacy` — **those pages do not exist yet** and must before launch.
+- **Forgot password** (`/forgot-password`, public): email only. `POST /auth/password-reset/request`
+  answers 204 for every address; the page always shows the same neutral sentence and never says
+  whether an account exists. 429 reads «Забагато спроб, спробуй пізніше».
+- **Reset password** (`/reset-password?token=…`, the link in the email, public): new password +
+  repeat, checked client-side (match, min 6). `POST /auth/password-reset/confirm` → 204 shows a
+  success message with a link to login (no automatic sign-in: the endpoint returns no session); a
+  400 (token invalid, expired or used — not distinguished) and a URL with no token both read as «the
+  link is invalid or expired» with a link to request a new one.
+- Login now links to both («Забули пароль?», «Немає акаунта? Зареєструватися»).
+- Backend side (being built in parallel): the two password-reset endpoints, sending the email, a
+  one-time, expiring token, and throttling.
