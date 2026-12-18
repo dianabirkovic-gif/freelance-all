@@ -1082,3 +1082,15 @@ account from the site, and nobody could recover a forgotten password. Both are n
 - Login now links to both («Забули пароль?», «Немає акаунта? Зареєструватися»).
 - Backend side (being built in parallel): the two password-reset endpoints, sending the email, a
   one-time, expiring token, and throttling.
+
+## Plans, trial and review bonus
+
+Decided by Diana on 2026-12-18.
+
+- **Plans:** «Фрилансер» 299 UAH per month, «Агенція» 699 UAH per month. The plan follows the work mode chosen at sign-up; an agency's members share the owner's plan.
+- **Trial:** every new account gets 14 days free. Accounts made before this change get 14 days from the first time anyone in them opens the app after it ships.
+- **Review bonus:** any honest review left from inside the app, praise or criticism, adds 14 more days once per account (to the paid period if one runs past the trial, otherwise to the trial, counted from today if it already ended). At least 20 characters; at most 5 reviews per person per day.
+- **Support:** a Telegram bot and e-mail. Diana's personal phone number is not shown anywhere.
+- **Not yet:** no payment provider is connected (WayForPay is the candidate), so nothing is blocked when the trial ends. Blocking comes together with payment, so nobody is locked out with no way to pay.
+
+Backend: `GET /api/v1/billing/subscription`, `POST /api/v1/billing/feedback`; prices and day counts in `app.billing.*`. The terms of use quote the same numbers, so change both together.
