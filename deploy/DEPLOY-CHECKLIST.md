@@ -118,6 +118,9 @@ Optional, Telegram notifications (a client approved a post or asked for changes)
 3. `APP_PUBLIC_URL` must be the real https address: on start the backend registers
    `APP_PUBLIC_URL/api/v1/telegram/webhook` with Telegram (see the log line `Telegram webhook registered`).
 4. Each person then presses «Підключити Telegram» in Налаштування and taps Start in the bot.
+5. Reviews: put the site owner's own account email into `FEEDBACK_NOTIFY_EMAILS`. Every review (from «Тариф» or
+   sent to the bot with `/feedback`) then arrives by email, and in Telegram once that account connected the bot.
+   The bot's menu (/feedback, /stop) is set by the server on start.
 
 ## 7. First start
 
