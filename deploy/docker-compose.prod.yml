@@ -40,6 +40,16 @@ services:
       JWT_ACCESS_TOKEN_TTL_MINUTES: ${JWT_ACCESS_TOKEN_TTL_MINUTES:-1440}
       # How long a deleted client stays recoverable in the trash before the daily purge removes it.
       TRASH_RETENTION_DAYS: ${TRASH_RETENTION_DAYS:-30}
+      # Public address for links in e-mails, e.g. https://freelanceos.com.ua.
+      APP_PUBLIC_URL: ${APP_PUBLIC_URL:?set APP_PUBLIC_URL in .env}
+      # Outgoing mail (password reset). Without SPRING_MAIL_HOST nothing is sent.
+      SPRING_MAIL_HOST: ${SPRING_MAIL_HOST:-}
+      SPRING_MAIL_PORT: ${SPRING_MAIL_PORT:-587}
+      SPRING_MAIL_USERNAME: ${SPRING_MAIL_USERNAME:-}
+      SPRING_MAIL_PASSWORD: ${SPRING_MAIL_PASSWORD:-}
+      MAIL_FROM: ${MAIL_FROM:-}
+      # Owners who never pay (comma-separated e-mails); their team is covered too.
+      BILLING_FREE_ACCOUNT_EMAILS: ${BILLING_FREE_ACCOUNT_EMAILS:-}
     volumes:
       # Client-card files and ad creatives (images, videos up to 100 MB). Without a volume they
       # vanish on every redeploy while their database rows stay — back this up together with
