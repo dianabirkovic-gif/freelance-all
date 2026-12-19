@@ -7,6 +7,22 @@ Same origin, no CORS surface. Background: `../deployment-analysis.md`.
 Nothing in this file has been executed against a real server. Commands marked
 *(verified locally)* were run against the stack on `localhost` with `SITE_ADDRESS=:80`.
 
+## Quick start: one command
+
+On a fresh Ubuntu 24.04 server, as root, after the domain's A record points at the server:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/dianabirkovic-gif/freelance-all/claude/launch-week-1/deploy/bootstrap.sh -o bootstrap.sh
+bash bootstrap.sh freelanceos.com.ua
+```
+
+`bootstrap.sh` does sections 1-9 below (swap on small servers, updates, firewall, Docker, code,
+`.env` with generated secrets, DNS check, build, start, nightly backups) and installs
+`freelanceos-update` for later releases. It asks only for the owner's email and, optionally, the
+Telegram bot token. It keeps root and SSH password login as they are (section 1 hardening is
+still worth doing by hand) and keeps backups on the same server (copy them off-box, section 9).
+Run it again at any time: it skips what is done.
+
 ---
 
 ## 0. Before you touch a server

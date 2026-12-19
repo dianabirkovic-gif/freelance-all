@@ -55,6 +55,8 @@ services:
       TELEGRAM_BOT_USERNAME: ${TELEGRAM_BOT_USERNAME:-}
       TELEGRAM_WEBHOOK_SECRET: ${TELEGRAM_WEBHOOK_SECRET:-}
       FEEDBACK_NOTIFY_EMAILS: ${FEEDBACK_NOTIFY_EMAILS:-}
+      # Java's share of the server's memory; bootstrap.sh lowers it on a 2 GB server.
+      JAVA_TOOL_OPTIONS: ${JAVA_TOOL_OPTIONS:--XX:MaxRAMPercentage=70}
     volumes:
       # Client-card files and ad creatives (images, videos up to 100 MB). Without a volume they
       # vanish on every redeploy while their database rows stay — back this up together with
