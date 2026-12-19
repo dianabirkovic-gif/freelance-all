@@ -11,6 +11,13 @@
 # Secrets are typed into the server only. They never go into the repos or into chat.
 set -euo pipefail
 
+# Step 5 rewrites the repo's copy of this file, and bash reads a script as it runs: run from a
+# private copy so an update can't change the lines under our feet.
+if [ "${FOS_SELFCOPY:-0}" != 1 ]; then
+  cp "$0" /tmp/freelanceos-bootstrap.sh
+  FOS_SELFCOPY=1 exec bash /tmp/freelanceos-bootstrap.sh "$@"
+fi
+
 DOMAIN="${1:-}"
 BRANCH="${BRANCH:-claude/launch-week-1}"
 OWNER_REPO="${OWNER_REPO:-dianabirkovic-gif}"
@@ -84,6 +91,13 @@ for repo in freelance-all frilance-backend frilance-frontend; do
   echo "  $repo: $(git -C "$dir" rev-parse --short HEAD)"
 done
 
+# A copy of this script downloaded earlier may be older than the one just fetched: run the new one.
+if [ "${FOS_REEXEC:-0}" != 1 ] && ! cmp -s "$0" "$DEPLOY_DIR/bootstrap.sh"; then
+  say "Запускаю новішу версію цього скрипта"
+  FOS_REEXEC=1 FOS_SELFCOPY=0 BRANCH="$BRANCH" OWNER_REPO="$OWNER_REPO" APP_DIR="$APP_DIR" \
+    exec bash "$DEPLOY_DIR/bootstrap.sh" "$DOMAIN"
+fi
+
 # --- 6. deploy/.env: secrets generated here, the rest asked once. ---
 cd "$DEPLOY_DIR"
 [ -f .env ] || cp .env.example .env
@@ -149,11 +163,8 @@ if [ "$(dig +short A "www.$DOMAIN" @1.1.1.1 | tail -n 1)" = "$SERVER_IP" ]; then
   echo "  OK: www.$DOMAIN -> $SERVER_IP (переадресація на $DOMAIN)"
 fi
 
-# --- 8. Build one image at a time (two builds at once don't fit in a small server), then start. ---
-say "Збираю сайт (перший раз 10-20 хвилин на малому сервері)"
+# --- 8. Database first (so every question comes before the long build), then build and start. ---
 "${DC[@]}" config >/dev/null
-"${DC[@]}" build backend
-"${DC[@]}" build web
 # A database left on this server from an earlier setup keeps its old password, and the backend
 # then can't log in. Postgres trusts connections from inside its own container, so set the
 # password to the one in .env every time (a no-op on a fresh database).
@@ -166,6 +177,18 @@ done
 "${DC[@]}" exec -T postgres sh -c \
   'echo "ALTER USER :\"usr\" PASSWORD :'"'"'pw'"'"';" | psql -q -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d postgres -v pw="$POSTGRES_PASSWORD" -v usr="$POSTGRES_USER"' \
   || warn "Не вдалося звірити пароль бази; якщо сайт не відповідає, надішли журнал backend."
+
+# A database from an early test can hold the owner's account as somebody else's team member.
+# claim-agency.sh asks, then makes it the owner of its own agency; it does nothing otherwise.
+OWNER_EMAIL=$(getv BILLING_FREE_ACCOUNT_EMAILS | cut -d, -f1 | tr -d '[:space:]')
+if [ -n "$OWNER_EMAIL" ]; then
+  bash "$DEPLOY_DIR/claim-agency.sh" "$OWNER_EMAIL" || warn "Не вдалося змінити власника агенції; надішли фото цього екрана."
+fi
+
+# Build one image at a time: two builds at once don't fit in a small server.
+say "Збираю сайт (перший раз 10-20 хвилин на малому сервері)"
+"${DC[@]}" build backend
+"${DC[@]}" build web
 "${DC[@]}" up -d
 docker image prune -f >/dev/null   # old images from earlier builds; the disk is small
 
@@ -207,8 +230,8 @@ cat > /usr/local/bin/freelanceos-update <<EOF
 # Back up, fetch the newest code of the branch and restart the site.
 set -euo pipefail
 /usr/local/bin/freelanceos-backup
-curl -fsSL "https://raw.githubusercontent.com/$OWNER_REPO/freelance-all/$BRANCH/deploy/bootstrap.sh" -o /tmp/freelanceos-bootstrap.sh
-BRANCH="$BRANCH" bash /tmp/freelanceos-bootstrap.sh "$DOMAIN"
+# The copy on this server fetches the newest code and then runs the newest version of itself.
+BRANCH="$BRANCH" bash "$DEPLOY_DIR/bootstrap.sh" "$DOMAIN"
 EOF
 chmod 700 /usr/local/bin/freelanceos-update
 
