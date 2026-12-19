@@ -154,6 +154,18 @@ say "Збираю сайт (перший раз 10-20 хвилин на мало
 "${DC[@]}" config >/dev/null
 "${DC[@]}" build backend
 "${DC[@]}" build web
+# A database left on this server from an earlier setup keeps its old password, and the backend
+# then can't log in. Postgres trusts connections from inside its own container, so set the
+# password to the one in .env every time (a no-op on a fresh database).
+"${DC[@]}" up -d postgres
+for _ in $(seq 1 30); do
+  [ "$("${DC[@]}" ps postgres --format '{{.Health}}' 2>/dev/null)" = healthy ] && break
+  sleep 2
+done
+# shellcheck disable=SC2016  # expanded inside the container, where the variables live
+"${DC[@]}" exec -T postgres sh -c \
+  'echo "ALTER USER :\"usr\" PASSWORD :'"'"'pw'"'"';" | psql -q -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d postgres -v pw="$POSTGRES_PASSWORD" -v usr="$POSTGRES_USER"' \
+  || warn "Не вдалося звірити пароль бази; якщо сайт не відповідає, надішли журнал backend."
 "${DC[@]}" up -d
 docker image prune -f >/dev/null   # old images from earlier builds; the disk is small
 
