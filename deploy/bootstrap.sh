@@ -144,6 +144,10 @@ if [ "${SKIP_DNS_CHECK:-0}" != 1 ] && [ "$SERVER_IP" != "$DNS_IP" ]; then
     Через 5-30 хвилин запусти цей самий скрипт ще раз: усе вже зроблене він пропустить."
 fi
 echo "  OK: $DOMAIN -> $SERVER_IP"
+if [ "$(dig +short A "www.$DOMAIN" @1.1.1.1 | tail -n 1)" = "$SERVER_IP" ]; then
+  setv WWW_ADDRESS "www.$DOMAIN"
+  echo "  OK: www.$DOMAIN -> $SERVER_IP (переадресація на $DOMAIN)"
+fi
 
 # --- 8. Build one image at a time (two builds at once don't fit in a small server), then start. ---
 say "Збираю сайт (перший раз 10-20 хвилин на малому сервері)"
