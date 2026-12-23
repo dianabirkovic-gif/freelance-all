@@ -122,6 +122,14 @@ say "Налаштування сайту (.env)"
 # working as permanent redirects to the new one, so links people already have still open.
 OLD_SITE=$(getv SITE_ADDRESS)
 if [ -n "$OLD_SITE" ] && [ "$OLD_SITE" != "$DOMAIN" ]; then
+  # Check the new domain already leads here before touching .env, so a too-early run changes nothing.
+  move_ip=$(ip -4 route get 1.1.1.1 2>/dev/null | awk '{for (i = 1; i <= NF; i++) if ($i == "src") print $(i + 1)}')
+  move_dns=$(dig +short A "$DOMAIN" @1.1.1.1 | tail -n 1)
+  if [ "${SKIP_DNS_CHECK:-0}" != 1 ] && [ "$move_ip" != "$move_dns" ]; then
+    die "Сайт поки лишається на $OLD_SITE: $DOMAIN ще не веде на цей сервер ($move_ip).
+    У панелі домену $DOMAIN зроби A-запис: ім'я @, значення $move_ip.
+    Через 15-30 хвилин запусти цю саму команду ще раз."
+  fi
   old_list=$(getv OLD_ADDRESSES)
   for a in "$OLD_SITE" "$(getv WWW_ADDRESS)"; do
     [ -n "$a" ] || continue
