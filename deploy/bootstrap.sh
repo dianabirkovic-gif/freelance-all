@@ -148,6 +148,26 @@ if [ -z "$(getv TELEGRAM_BOT_TOKEN)" ]; then
   fi
 fi
 
+if [ -z "$(getv SPRING_MAIL_HOST)" ]; then
+  echo "Пошта Brevo (листи «Забули пароль?» і відгуки на email). Ще не налаштована в Brevo — натисни Enter, додаси пізніше, запустивши оновлення ще раз."
+  mail_login=$(ask "Логін SMTP з Brevo (сторінка SMTP & API, вкладка SMTP), наприклад 9a1b2c001@smtp-brevo.com: ")
+  if [ -n "$mail_login" ]; then
+    mail_key=$(ask "Ключ SMTP з Brevo (символи не видно, це нормально): " silent)
+    mail_from=$(ask "Адреса відправника, Enter = noreply@$DOMAIN: ")
+    [ -n "$mail_from" ] || mail_from="noreply@$DOMAIN"
+    if [ -n "$mail_key" ]; then
+      setv SPRING_MAIL_HOST "smtp-relay.brevo.com"
+      setv SPRING_MAIL_PORT "587"
+      setv SPRING_MAIL_USERNAME "$mail_login"
+      setv SPRING_MAIL_PASSWORD "$mail_key"
+      setv MAIL_FROM "Vedy <$mail_from>"
+      echo "  OK: пошта підключена, листи йтимуть від $mail_from"
+    else
+      warn "Ключ порожній, пошту не підключено. Запусти оновлення ще раз, коли матимеш ключ."
+    fi
+  fi
+fi
+
 # --- 7. DNS must already point here, or Let's Encrypt refuses (and rate-limits) the certificate. ---
 say "Перевіряю, що $DOMAIN веде на цей сервер"
 SERVER_IP=$(ip -4 route get 1.1.1.1 2>/dev/null | awk '{for (i = 1; i <= NF; i++) if ($i == "src") print $(i + 1)}')
