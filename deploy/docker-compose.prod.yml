@@ -82,6 +82,8 @@ services:
       SITE_ADDRESS: ${SITE_ADDRESS:?set SITE_ADDRESS in .env}
       # Optional www host that redirects to SITE_ADDRESS (bootstrap.sh sets it when www points here).
       WWW_ADDRESS: ${WWW_ADDRESS:-www.localhost}
+      # Earlier domains (comma-separated) that redirect to SITE_ADDRESS; bootstrap.sh adds the old one on a move.
+      OLD_ADDRESSES: ${OLD_ADDRESSES:-old.localhost}
     ports:
       - "80:80"
       - "443:443"

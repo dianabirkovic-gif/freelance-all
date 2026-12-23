@@ -118,6 +118,30 @@ ask() { # prompt [silent]
 }
 
 say "Налаштування сайту (.env)"
+# Moving to a new domain (freelanceos.com.ua -> vedy.com.ua): the old address, and its www, keep
+# working as permanent redirects to the new one, so links people already have still open.
+OLD_SITE=$(getv SITE_ADDRESS)
+if [ -n "$OLD_SITE" ] && [ "$OLD_SITE" != "$DOMAIN" ]; then
+  old_list=$(getv OLD_ADDRESSES)
+  for a in "$OLD_SITE" "$(getv WWW_ADDRESS)"; do
+    [ -n "$a" ] || continue
+    [ "$a" != "$DOMAIN" ] && [ "$a" != "www.$DOMAIN" ] || continue
+    case ", $old_list, " in *", $a, "*) ;; *) old_list="${old_list:+$old_list, }$a" ;; esac
+  done
+  setv OLD_ADDRESSES "$old_list"
+  setv WWW_ADDRESS ""
+  echo "  Нова адреса: $DOMAIN. Старі ($old_list) вестимуть на неї."
+fi
+# A domain that was moved away from and back again is no longer an "old" one.
+if [ -n "$(getv OLD_ADDRESSES)" ]; then
+  kept=""
+  IFS=',' read -r -a parts <<< "$(getv OLD_ADDRESSES)"
+  for a in "${parts[@]}"; do
+    a=$(printf '%s' "$a" | tr -d '[:space:]')
+    [ -n "$a" ] && [ "$a" != "$DOMAIN" ] && [ "$a" != "www.$DOMAIN" ] && kept="${kept:+$kept, }$a"
+  done
+  setv OLD_ADDRESSES "$kept"
+fi
 setv SITE_ADDRESS "$DOMAIN"
 setv CORS_ALLOWED_ORIGINS "https://$DOMAIN"
 setv APP_PUBLIC_URL "https://$DOMAIN"
