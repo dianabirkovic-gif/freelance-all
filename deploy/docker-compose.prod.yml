@@ -53,6 +53,7 @@ services:
       # Telegram notifications; empty keeps them off. The webhook is registered on start-up.
       TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
       TELEGRAM_BOT_USERNAME: ${TELEGRAM_BOT_USERNAME:-}
+      TELEGRAM_PREVIOUS_BOT_ID: ${TELEGRAM_PREVIOUS_BOT_ID:-}
       TELEGRAM_WEBHOOK_SECRET: ${TELEGRAM_WEBHOOK_SECRET:-}
       FEEDBACK_NOTIFY_EMAILS: ${FEEDBACK_NOTIFY_EMAILS:-}
       # Java's share of the server's memory; bootstrap.sh lowers it on a 2 GB server.

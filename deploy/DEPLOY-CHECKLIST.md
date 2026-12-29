@@ -132,6 +132,8 @@ Optional, Telegram notifications (a client approved a post or asked for changes)
 2. Put the token it gives into `TELEGRAM_BOT_TOKEN`, the username (no `@`) into `TELEGRAM_BOT_USERNAME`,
    and `openssl rand -hex 32` into `TELEGRAM_WEBHOOK_SECRET`. The token is a secret: password manager, never chat.
    Renaming the bot later in @BotFather keeps the token; a restart picks up the new @name by itself.
+   A new bot instead: `sudo FOS_NEW_BOT=1 freelanceos-update` asks for its token (hidden) and @name;
+   the saved Telegram chats are cleared on start, so everyone presses «Підключити Telegram» again.
 3. `APP_PUBLIC_URL` must be the real https address: on start the backend registers
    `APP_PUBLIC_URL/api/v1/telegram/webhook` with Telegram (see the log line `Telegram webhook registered`).
 4. Each person then presses «Підключити Telegram» in Налаштування and taps Start in the bot.

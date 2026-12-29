@@ -170,6 +170,26 @@ if [ -z "$(getv BILLING_FREE_ACCOUNT_EMAILS)" ]; then
   fi
 fi
 
+# A new bot, not a rename: `sudo FOS_NEW_BOT=1 freelanceos-update` asks for its token again (hidden).
+# The old bot's id goes to TELEGRAM_PREVIOUS_BOT_ID, so the backend clears the chats saved for it and
+# people reconnect with «Підключити Telegram». A new webhook secret shuts the old bot out.
+if [ "${FOS_NEW_BOT:-0}" = 1 ]; then
+  echo "Новий бот Telegram."
+  token=$(ask "Токен нового бота від @BotFather (символи не видно, це нормально): " silent)
+  case "$token" in
+    [0-9]*:*) ;;
+    *) die "Це не схоже на токен бота (цифри, двокрапка, далі літери). Нічого не змінила." ;;
+  esac
+  name=$(ask "Ім'я нового бота без @, наприклад vedy_ua_bot: ")
+  [ -n "$name" ] || die "Ім'я бота порожнє. Нічого не змінила."
+  old=$(getv TELEGRAM_BOT_TOKEN)
+  if [ -n "$old" ] && [ "${old%%:*}" != "${token%%:*}" ]; then setv TELEGRAM_PREVIOUS_BOT_ID "${old%%:*}"; fi
+  setv TELEGRAM_BOT_TOKEN "$token"
+  setv TELEGRAM_BOT_USERNAME "${name#@}"
+  setv TELEGRAM_WEBHOOK_SECRET "$(openssl rand -hex 32)"
+  echo "  Бот змінено на @${name#@}."
+fi
+
 if [ -z "$(getv TELEGRAM_BOT_TOKEN)" ]; then
   echo "Бот Telegram (сповіщення й відгуки). Немає бота — натисни Enter, додаси пізніше, запустивши скрипт ще раз."
   token=$(ask "Токен бота від @BotFather (символи не видно, це нормально): " silent)
