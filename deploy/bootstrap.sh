@@ -157,7 +157,10 @@ setv APP_PUBLIC_URL "https://$DOMAIN"
 [ -n "$(getv JWT_SECRET)" ] || setv JWT_SECRET "$(openssl rand -base64 48 | tr -d '\n')"
 [ -n "$(getv TELEGRAM_WEBHOOK_SECRET)" ] || setv TELEGRAM_WEBHOOK_SECRET "$(openssl rand -hex 32)"
 # A 2 GB server shares its memory with Postgres and Caddy: keep Java's share smaller there.
-if [ -z "$(getv JAVA_TOOL_OPTIONS)" ]; then
+# Only the two values set here are changed again, so a server that grew from 2 to 4 GB gets the larger
+# share on the next update; a value set by hand stays.
+java_opts=$(getv JAVA_TOOL_OPTIONS)
+if [ -z "$java_opts" ] || [ "$java_opts" = "-XX:MaxRAMPercentage=40" ] || [ "$java_opts" = "-XX:MaxRAMPercentage=60" ]; then
   if [ "$MEM_MB" -lt 3500 ]; then setv JAVA_TOOL_OPTIONS "-XX:MaxRAMPercentage=40"
   else setv JAVA_TOOL_OPTIONS "-XX:MaxRAMPercentage=60"; fi
 fi
