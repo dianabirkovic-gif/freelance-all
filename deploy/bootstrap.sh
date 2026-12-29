@@ -174,7 +174,7 @@ if [ -z "$(getv TELEGRAM_BOT_TOKEN)" ]; then
   echo "Бот Telegram (сповіщення й відгуки). Немає бота — натисни Enter, додаси пізніше, запустивши скрипт ще раз."
   token=$(ask "Токен бота від @BotFather (символи не видно, це нормально): " silent)
   if [ -n "$token" ]; then
-    name=$(ask "Ім'я бота без @, наприклад FreelanceOSBot: ")
+    name=$(ask "Ім'я бота без @, наприклад vedy_bot: ")
     setv TELEGRAM_BOT_TOKEN "$token"
     setv TELEGRAM_BOT_USERNAME "${name#@}"
   fi
