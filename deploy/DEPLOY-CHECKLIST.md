@@ -324,3 +324,7 @@ Write down which one you chose.
 - **Browser UI against the prod stack** has not been driven (only HTTP-level checks).
 - **Server hardening, cron backup and off-box copy** steps above are written, not run on a real VPS. Only the `pg_dump`/`pg_restore` commands were run (locally).
 - **Performance and memory** on a 4 GB box under real load are unknown (JVM capped at 70% of container RAM by the Dockerfile).
+
+Owner details for /terms and /privacy (ПІБ ФОП, РНОКПП, адреса): the law wants them on those pages, but the
+code is public, so they live only in `.env` (`LEGAL_OWNER_NAME`, `LEGAL_OWNER_TAX_ID`, `LEGAL_OWNER_ADDRESS`).
+`sudo FOS_OWNER=1 freelanceos-update` asks for them; until then the pages say «уточнюється».

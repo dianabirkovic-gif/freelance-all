@@ -170,6 +170,34 @@ if [ -z "$(getv BILLING_FREE_ACCOUNT_EMAILS)" ]; then
   fi
 fi
 
+ask_text() { # prompt: keeps the spaces inside (a name, an address), trims the ends
+  local answer
+  read -r -p "$1" answer < /dev/tty
+  answer="${answer#"${answer%%[![:space:]]*}"}"; answer="${answer%"${answer##*[![:space:]]}"}"
+  printf '%s' "$answer"
+}
+
+# The owner's details for /terms and /privacy (the law wants them there; the code on GitHub is public,
+# so they live only in this .env): `sudo FOS_OWNER=1 freelanceos-update` asks for them again.
+if [ "${FOS_OWNER:-0}" = 1 ]; then
+  echo "Дані власника для умов користування (як у виписці з ЄДР)."
+  owner_name=$(ask_text "ПІБ ФОП, наприклад Іваненко Іванна Іванівна: ")
+  owner_tax=$(ask "РНОКПП (10 цифр): ")
+  case "$owner_tax" in
+    [0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]) ;;
+    *) die "РНОКПП має бути з 10 цифр. Нічого не змінила." ;;
+  esac
+  owner_address=$(ask_text "Адреса ФОП, як у виписці, наприклад Закарпатська обл., м. Ужгород, вул. ..., буд. ...: ")
+  [ -n "$owner_name" ] && [ -n "$owner_address" ] || die "ПІБ і адреса не можуть бути порожніми. Нічого не змінила."
+  case "$owner_name$owner_address" in
+    *'\'*|*'$'*|*'"'*) die "Без символів \\, \$ і лапок, будь ласка. Нічого не змінила." ;;
+  esac
+  setv LEGAL_OWNER_NAME "$owner_name"
+  setv LEGAL_OWNER_TAX_ID "$owner_tax"
+  setv LEGAL_OWNER_ADDRESS "$owner_address"
+  echo "  Записала. Вони з'являться на сторінках умов після перезапуску."
+fi
+
 # A new bot, not a rename: `sudo FOS_NEW_BOT=1 freelanceos-update` asks for its token again (hidden).
 # The old bot's id goes to TELEGRAM_PREVIOUS_BOT_ID, so the backend clears the chats saved for it and
 # people reconnect with «Підключити Telegram». A new webhook secret shuts the old bot out.
@@ -315,4 +343,5 @@ cat <<EOF
   Копії бази:  /var/backups/freelanceos (щоночі о 03:15, 14 днів)
   Секрети лежать тільки тут: $DEPLOY_DIR/.env. Не пересилай цей файл.
 EOF
+[ -n "$(getv LEGAL_OWNER_NAME)" ] || warn "Дані власника для умов ще не вписані: на сторінках умов стоїть «уточнюється». Впиши їх: sudo FOS_OWNER=1 freelanceos-update"
 [ -n "$(getv SPRING_MAIL_HOST)" ] || warn "Пошта ще не підключена: листи для відновлення пароля й відгуки на email не надсилаються. Telegram працює."
