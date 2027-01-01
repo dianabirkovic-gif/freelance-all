@@ -54,6 +54,9 @@ services:
       TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
       TELEGRAM_BOT_USERNAME: ${TELEGRAM_BOT_USERNAME:-}
       TELEGRAM_PREVIOUS_BOT_ID: ${TELEGRAM_PREVIOUS_BOT_ID:-}
+      META_ACCESS_TOKEN: ${META_ACCESS_TOKEN:-}
+      # Kyiv dates for «сьогодні» and the day plan (the app also sets it itself).
+      TZ: Europe/Kyiv
       LEGAL_OWNER_NAME: ${LEGAL_OWNER_NAME:-}
       LEGAL_OWNER_TAX_ID: ${LEGAL_OWNER_TAX_ID:-}
       LEGAL_OWNER_ADDRESS: ${LEGAL_OWNER_ADDRESS:-}

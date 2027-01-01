@@ -201,6 +201,18 @@ if [ "${FOS_OWNER:-0}" = 1 ]; then
   echo "  Записала. Вони з'являться на сторінках умов після перезапуску."
 fi
 
+# Meta stats for the owner's own clients: `sudo FOS_META=1 freelanceos-update` asks for the system user's
+# token from Business Manager (hidden). Read-only permissions; an empty answer turns Meta off again.
+if [ "${FOS_META:-0}" = 1 ]; then
+  echo "Ключ Meta (маркер системного користувача з Business Manager)."
+  meta_token=$(ask "Встав ключ (символи не видно, це нормально), або Enter, щоб вимкнути Meta: " silent)
+  case "$meta_token" in
+    ''|*[!A-Za-z0-9_-]*) [ -z "$meta_token" ] || die "Це не схоже на ключ Meta (лише літери й цифри). Нічого не змінила." ;;
+  esac
+  setv META_ACCESS_TOKEN "$meta_token"
+  if [ -n "$meta_token" ]; then echo "  Ключ Meta записано."; else echo "  Meta вимкнено."; fi
+fi
+
 # A new bot, not a rename: `sudo FOS_NEW_BOT=1 freelanceos-update` asks for its token again (hidden).
 # The old bot's id goes to TELEGRAM_PREVIOUS_BOT_ID, so the backend clears the chats saved for it and
 # people reconnect with «Підключити Telegram». A new webhook secret shuts the old bot out.
